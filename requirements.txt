@@ -3,6 +3,6 @@ flask-cors
 anthropic
 lxml
 python-docx
-PyMuPDF
+pypdf
 mammoth
 gunicorn
