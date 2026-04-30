@@ -15,7 +15,7 @@ from flask_cors import CORS
 from ward_taf_fill_v4 import fill_taf
 
 app = Flask(__name__)
-CORS(app)  # Allow the HTML frontend to call this server
+CORS(app, resources={r"/*": {"origins": "*"}})  # Allow the HTML frontend to call this server
 
 # ── File paths (same folder as this script) ────────────────────────
 BASE_DIR      = os.path.dirname(os.path.abspath(__file__))
