@@ -8,7 +8,7 @@ import os
 import json
 import tempfile
 import anthropic
-import fitz          # PyMuPDF — reads PDFs
+import pypdf
 import mammoth       # reads DOCX resumes
 from flask import Flask, request, jsonify, send_file
 from flask_cors import CORS
@@ -101,9 +101,8 @@ def extract_text(file_storage):
     try:
         if filename.endswith('.pdf'):
             # Use PyMuPDF to extract text from PDF
-            doc = fitz.open(tmp_path)
-            text = '\n'.join(page.get_text() for page in doc)
-            doc.close()
+           reader = pypdf.PdfReader(tmp_path)
+            text = '\n'.join(page.extract_text() or '' for page in reader.pages)
         else:
             # Use mammoth to extract text from DOCX
             with open(tmp_path, 'rb') as f:
