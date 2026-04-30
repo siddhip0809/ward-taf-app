@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ward — Talent Acquisition Form</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=DM+Mono:wght@400;500&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --black: #0a0a0a;
+    --white: #ffffff;
+    --off-white: #f5f4f0;
+    --mid: #e8e6e0;
+    --muted: #888880;
+    --red: #c0392b;
+    --green: #1a5c3a;
+    --border: 1px solid #d0cec8;
+  }
+
+  body {
+    font-family: 'EB Garamond', Georgia, serif;
+    background: var(--off-white);
+    color: var(--black);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: var(--black);
+    padding: 20px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .header-brand {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--white);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+  .header-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: #666;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* ── Layout ── */
+  .container { max-width: 800px; margin: 0 auto; padding: 48px 24px; }
+
+  /* ── Step indicator ── */
+  .steps {
+    display: flex;
+    gap: 0;
+    margin-bottom: 48px;
+    border: var(--border);
+    background: var(--white);
+  }
+  .step {
+    flex: 1;
+    padding: 14px 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-right: var(--border);
+    position: relative;
+  }
+  .step:last-child { border-right: none; }
+  .step.active { background: var(--black); color: var(--white); }
+  .step.done { background: var(--off-white); color: var(--black); }
+  .step-num { display: block; font-size: 18px; font-family: 'EB Garamond', serif; margin-bottom: 2px; }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--white);
+    border: var(--border);
+    margin-bottom: 2px;
+  }
+  .card-header {
+    background: var(--black);
+    color: var(--white);
+    padding: 12px 24px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .card-body { padding: 28px 24px; }
+
+  /* ── Form elements ── */
+  .field { margin-bottom: 20px; }
+  .field:last-child { margin-bottom: 0; }
+  label {
+    display: block;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .required-mark { color: var(--red); }
+
+  input[type="file"],
+  textarea {
+    width: 100%;
+    padding: 12px 16px;
+    border: var(--border);
+    background: var(--off-white);
+    font-family: 'EB Garamond', serif;
+    font-size: 16px;
+    color: var(--black);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input[type="file"]:focus,
+  textarea:focus { border-color: var(--black); background: var(--white); }
+  textarea { resize: vertical; min-height: 140px; line-height: 1.6; }
+
+  .file-hint {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 6px;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── Grid ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+  /* ── Buttons ── */
+  .btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 14px 32px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-primary { background: var(--black); color: var(--white); width: 100%; }
+  .btn-primary:hover { background: #222; }
+  .btn-primary:disabled { opacity: 0.35; cursor: not-allowed; }
+  .btn-secondary { background: var(--white); color: var(--black); border: var(--border); }
+  .btn-secondary:hover { background: var(--off-white); }
+  .btn-green { background: var(--green); color: var(--white); width: 100%; }
+  .btn-green:hover { background: #134d2e; }
+
+  /* ── Spinner ── */
+  .spinner {
+    display: inline-block; width: 12px; height: 12px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white; border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    margin-right: 8px; vertical-align: middle;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Error / Notice ── */
+  .error-box {
+    background: #fdf0ef; border: 1px solid #e8b4b0;
+    padding: 12px 16px; margin-top: 16px;
+    font-size: 14px; color: var(--red);
+    display: none;
+  }
+  .error-box.show { display: block; }
+  .notice {
+    background: #f0f4f0; border: 1px solid #b8d0c0;
+    padding: 12px 16px; margin-bottom: 24px;
+    font-size: 14px; color: var(--green);
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── Extraction report ── */
+  .report-section { margin-bottom: 24px; }
+  .report-label {
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 8px;
+    padding-bottom: 6px; border-bottom: var(--border);
+  }
+  .report-value { font-size: 16px; line-height: 1.7; color: var(--black); }
+  .report-value.placeholder { color: var(--red); font-style: italic; }
+
+  /* ── Manual fields ── */
+  .manual-field input,
+  .manual-field textarea {
+    background: #fffef8;
+    border-color: #d4c870;
+  }
+  .manual-badge {
+    display: inline-block;
+    font-family: 'DM Mono', monospace; font-size: 9px;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    background: #fdf8e0; color: #8a7a00;
+    border: 1px solid #d4c870;
+    padding: 2px 8px; margin-left: 8px;
+    vertical-align: middle;
+  }
+
+  /* ── Sections hidden by default ── */
+  #section-upload { display: block; }
+  #section-review { display: none; }
+  #section-manual { display: none; }
+  #section-done   { display: none; }
+
+  /* ── Done screen ── */
+  .done-box {
+    text-align: center; padding: 64px 32px;
+    background: var(--white); border: var(--border);
+  }
+  .done-title {
+    font-size: 36px; font-weight: 400; margin-bottom: 8px;
+  }
+  .done-sub {
+    font-family: 'DM Mono', monospace; font-size: 12px;
+    color: var(--muted); letter-spacing: 0.08em;
+    text-transform: uppercase; margin-bottom: 32px;
+  }
+
+  /* ── Talent match bullets ── */
+  .bullet-list { list-style: none; padding: 0; }
+  .bullet-list li {
+    padding: 6px 0 6px 16px;
+    border-bottom: 1px solid var(--mid);
+    font-size: 15px; line-height: 1.6;
+    position: relative;
+  }
+  .bullet-list li:last-child { border-bottom: none; }
+  .bullet-list li::before {
+    content: '—';
+    position: absolute; left: 0;
+    color: var(--muted);
+  }
+
+  @media (max-width: 600px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .header { padding: 16px 24px; }
+    .container { padding: 32px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-brand">Ward</div>
+  <div class="header-sub">Talent Acquisition Form Generator</div>
+</div>
+
+<div class="container">
+
+  <!-- Step indicator -->
+  <div class="steps">
+    <div class="step active" id="step-1">
+      <span class="step-num">1</span>Upload
+    </div>
+    <div class="step" id="step-2">
+      <span class="step-num">2</span>Review
+    </div>
+    <div class="step" id="step-3">
+      <span class="step-num">3</span>Complete
+    </div>
+    <div class="step" id="step-4">
+      <span class="step-num">4</span>Download
+    </div>
+  </div>
+
+  <!-- ── SECTION 1: Upload ── -->
+  <div id="section-upload">
+
+    <div class="card">
+      <div class="card-header">Candidate Documents</div>
+      <div class="card-body">
+        <div class="field">
+          <label>Resume <span class="required-mark">*</span></label>
+          <input type="file" id="resume-file" accept=".pdf,.docx" />
+          <div class="file-hint">Accepted: PDF or DOCX</div>
+        </div>
+        <div class="field">
+          <label>Call Transcript <span class="required-mark">*</span></label>
+          <textarea id="transcript" placeholder="Paste the full call transcript here..."></textarea>
+        </div>
+        <div class="field">
+          <label>Job Description <span style="color:var(--muted);font-size:10px;">(optional — sharpens talent matches)</span></label>
+          <textarea id="job-description" placeholder="Paste the job description here if available..." style="min-height:100px;"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top: 2px;">
+      <button class="btn btn-primary" id="extract-btn" onclick="runExtraction()">
+        Extract &amp; Analyse
+      </button>
+    </div>
+    <div class="error-box" id="upload-error"></div>
+
+  </div>
+
+  <!-- ── SECTION 2: Review extraction ── -->
+  <div id="section-review">
+
+    <div class="notice">
+      ✓ Extraction complete — review the data below, then scroll down to fill in the missing fields.
+    </div>
+
+    <!-- Candidate overview -->
+    <div class="card">
+      <div class="card-header">Candidate Overview</div>
+      <div class="card-body">
+        <div class="grid-2">
+          <div class="report-section">
+            <div class="report-label">Name</div>
+            <div class="report-value" id="r-name">—</div>
+          </div>
+          <div class="report-section">
+            <div class="report-label">Position</div>
+            <div class="report-value" id="r-position">—</div>
+          </div>
+          <div class="report-section">
+            <div class="report-label">Location</div>
+            <div class="report-value" id="r-location">—</div>
+          </div>
+          <div class="report-section">
+            <div class="report-label">Nationality</div>
+            <div class="report-value" id="r-nationality">—</div>
+          </div>
+        </div>
+        <div class="report-section" style="margin-top:20px;">
+          <div class="report-label">Summary</div>
+          <div class="report-value" id="r-summary">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Talent matches -->
+    <div class="card">
+      <div class="card-header">Talent Matches</div>
+      <div class="card-body">
+        <ul class="bullet-list" id="r-talent-matches"></ul>
+      </div>
+    </div>
+
+    <!-- Experience -->
+    <div class="card">
+      <div class="card-header">Professional Experience</div>
+      <div class="card-body" id="r-experience"></div>
+    </div>
+
+    <!-- Education -->
+    <div class="card">
+      <div class="card-header">Education</div>
+      <div class="card-body">
+        <div class="report-value" id="r-education">—</div>
+      </div>
+    </div>
+
+    <div style="margin-top: 2px; display: flex; gap: 2px;">
+      <button class="btn btn-secondary" style="flex:1;" onclick="goBack()">← Start Over</button>
+      <button class="btn btn-primary" style="flex:2;" onclick="goToManual()">Looks Good — Fill Missing Fields →</button>
+    </div>
+
+  </div>
+
+  <!-- ── SECTION 3: Manual fields ── -->
+  <div id="section-manual">
+
+    <div class="notice">
+      Fill in the fields below — these cannot be extracted automatically and must come from your call notes.
+    </div>
+
+    <div class="card">
+      <div class="card-header">Salary & Package</div>
+      <div class="card-body">
+        <div class="grid-2">
+          <div class="field manual-field">
+            <label>Current Base Salary <span class="manual-badge">Manual</span></label>
+            <input type="text" id="m-salary-current" placeholder="e.g. £95,000" />
+          </div>
+          <div class="field manual-field">
+            <label>Desired Base Salary <span class="manual-badge">Manual</span></label>
+            <input type="text" id="m-salary-desired" placeholder="e.g. £110,000" />
+          </div>
+          <div class="field manual-field">
+            <label>Current Package (incl. bonus/equity)</label>
+            <input type="text" id="m-package-current" placeholder="e.g. £120,000 total" />
+          </div>
+          <div class="field manual-field">
+            <label>Desired Package</label>
+            <input type="text" id="m-package-desired" placeholder="e.g. £140,000 total" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">Availability</div>
+      <div class="card-body">
+        <div class="field manual-field">
+          <label>Notice Period <span class="manual-badge">Manual</span></label>
+          <input type="text" id="m-notice" placeholder="e.g. 3 months, immediate" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">Consultant Notes & Motivations</div>
+      <div class="card-body">
+        <div class="field">
+          <label>Consultant Notes <span style="color:var(--muted);font-size:10px;">(pre-filled from transcript — edit if needed)</span></label>
+          <textarea id="m-notes" style="min-height:100px;"></textarea>
+        </div>
+        <div class="field">
+          <label>Motivations <span style="color:var(--muted);font-size:10px;">(pre-filled from transcript — edit if needed)</span></label>
+          <textarea id="m-motivations" style="min-height:100px;"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top: 2px; display: flex; gap: 2px;">
+      <button class="btn btn-secondary" style="flex:1;" onclick="goToReview()">← Back to Review</button>
+      <button class="btn btn-green" style="flex:2;" id="generate-btn" onclick="generateDoc()">
+        Generate TAF Document →
+      </button>
+    </div>
+    <div class="error-box" id="generate-error"></div>
+
+  </div>
+
+  <!-- ── SECTION 4: Done ── -->
+  <div id="section-done">
+    <div class="done-box">
+      <div class="done-title">TAF Generated</div>
+      <div class="done-sub" id="done-name">—</div>
+      <p style="font-size:15px; color:var(--muted); margin-bottom:32px; line-height:1.7;">
+        Your document has downloaded automatically.<br>
+        Any fields shown in red inside the document still need completing before sending to the client.
+      </p>
+      <button class="btn btn-primary" style="max-width:300px; margin:0 auto;" onclick="startOver()">
+        New Candidate
+      </button>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+// ── Backend URL ────────────────────────────────────────────────────
+const BACKEND = 'https://ward-taf-app.onrender.com';
+
+// ── State ──────────────────────────────────────────────────────────
+let extractedData = null;
+
+// ── Step navigation ────────────────────────────────────────────────
+function setStep(n) {
+  for (let i = 1; i <= 4; i++) {
+    const s = document.getElementById('step-' + i);
+    s.classList.remove('active', 'done');
+    if (i < n) s.classList.add('done');
+    if (i === n) s.classList.add('active');
+  }
+  document.getElementById('section-upload').style.display = n === 1 ? 'block' : 'none';
+  document.getElementById('section-review').style.display = n === 2 ? 'block' : 'none';
+  document.getElementById('section-manual').style.display = n === 3 ? 'block' : 'none';
+  document.getElementById('section-done').style.display   = n === 4 ? 'block' : 'none';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goBack()     { setStep(1); }
+function goToReview() { setStep(2); }
+function startOver()  { setStep(1); extractedData = null; }
+
+// ── Step 1 → 2: Extract ───────────────────────────────────────────
+async function runExtraction() {
+  const resumeFile   = document.getElementById('resume-file').files[0];
+  const transcript   = document.getElementById('transcript').value.trim();
+  const jd           = document.getElementById('job-description').value.trim();
+  const btn          = document.getElementById('extract-btn');
+  const errBox       = document.getElementById('upload-error');
+
+  errBox.className = 'error-box';
+
+  if (!resumeFile) { showError(errBox, 'Please upload a resume file (PDF or DOCX).'); return; }
+  if (!transcript)  { showError(errBox, 'Please paste the call transcript.'); return; }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Extracting — this takes 20–30 seconds...';
+
+  const form = new FormData();
+  form.append('resume', resumeFile);
+  form.append('transcript', transcript);
+  if (jd) form.append('job_description', jd);
+
+  try {
+    const resp = await fetch(BACKEND + '/extract', { method: 'POST', body: form });
+    const json = await resp.json();
+
+    if (!resp.ok || json.error) {
+      throw new Error(json.error || 'Extraction failed');
+    }
+
+    extractedData = json.data;
+    populateReview(extractedData);
+    setStep(2);
+
+  } catch (e) {
+    showError(errBox, 'Error: ' + e.message);
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = 'Extract &amp; Analyse';
+}
+
+// ── Populate review screen ─────────────────────────────────────────
+function populateReview(d) {
+  setText('r-name',        d.name);
+  setText('r-position',    d.position);
+  setText('r-location',    d.location);
+  setText('r-nationality', d.nationality);
+  setText('r-summary',     d.summary);
+
+  // Talent matches
+  const tmEl = document.getElementById('r-talent-matches');
+  tmEl.innerHTML = '';
+  (d.talent_matches || []).forEach(t => {
+    const li = document.createElement('li');
+    li.textContent = t;
+    tmEl.appendChild(li);
+  });
+
+  // Experience
+  const expEl = document.getElementById('r-experience');
+  expEl.innerHTML = '';
+  (d.experience || []).forEach(job => {
+    const dates = [job.date_start, job.date_end].filter(Boolean).join(' – ');
+    expEl.innerHTML += `
+      <div style="margin-bottom:20px; padding-bottom:20px; border-bottom:var(--border);">
+        <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);margin-bottom:4px;">${dates}</div>
+        <div style="font-weight:500;font-size:17px;">${job.company || ''}</div>
+        <div style="font-size:15px;color:#555;margin-bottom:8px;">${job.title || ''}</div>
+        ${(job.bullets||[]).map(b => `<div style="font-size:14px;padding:3px 0 3px 14px;position:relative;color:#444;">
+          <span style="position:absolute;left:0;color:var(--muted);">—</span>${b}
+        </div>`).join('')}
+      </div>`;
+  });
+
+  // Education
+  const eduEl = document.getElementById('r-education');
+  const eduList = (d.education || []).map(e => e.text).filter(Boolean);
+  eduEl.textContent = eduList.length ? eduList.join(' · ') : '[Not found]';
+
+  // Pre-fill manual fields that come from extraction
+  document.getElementById('m-notes').value      = d.consultant_notes || '';
+  document.getElementById('m-motivations').value = d.motivations || '';
+  document.getElementById('m-salary-current').value  = d.salary_current || '';
+  document.getElementById('m-salary-desired').value  = d.salary_desired || '';
+  document.getElementById('m-package-current').value = d.package_current || '';
+  document.getElementById('m-package-desired').value = d.package_desired || '';
+  document.getElementById('m-notice').value     = d.notice || '';
+}
+
+// ── Step 2 → 3 ────────────────────────────────────────────────────
+function goToManual() { setStep(3); }
+
+// ── Step 3 → 4: Generate DOCX ─────────────────────────────────────
+async function generateDoc() {
+  const btn    = document.getElementById('generate-btn');
+  const errBox = document.getElementById('generate-error');
+  errBox.className = 'error-box';
+
+  // Merge manual fields into extracted data
+  const payload = Object.assign({}, extractedData, {
+    salary_current:  document.getElementById('m-salary-current').value.trim(),
+    salary_desired:  document.getElementById('m-salary-desired').value.trim(),
+    package_current: document.getElementById('m-package-current').value.trim(),
+    package_desired: document.getElementById('m-package-desired').value.trim(),
+    notice:          document.getElementById('m-notice').value.trim(),
+    consultant_notes: document.getElementById('m-notes').value.trim(),
+    motivations:     document.getElementById('m-motivations').value.trim(),
+  });
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Generating document...';
+
+  try {
+    const resp = await fetch(BACKEND + '/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({}));
+      throw new Error(err.error || 'Generation failed');
+    }
+
+    // Trigger download
+    const blob = await resp.blob();
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href     = url;
+    a.download = `Ward_TAF_${(payload.name || 'Candidate').replace(/\s+/g, '_')}.docx`;
+    a.click();
+    URL.revokeObjectURL(url);
+
+    document.getElementById('done-name').textContent =
+      payload.name ? payload.name + ' — TAF Complete' : 'Document ready';
+    setStep(4);
+
+  } catch (e) {
+    showError(errBox, 'Error: ' + e.message);
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = 'Generate TAF Document →';
+}
+
+// ── Helpers ────────────────────────────────────────────────────────
+function setText(id, val) {
+  const el = document.getElementById(id);
+  if (!val || !val.trim()) {
+    el.textContent = '[Not found]';
+    el.className = 'report-value placeholder';
+  } else {
+    el.textContent = val;
+    el.className = 'report-value';
+  }
+}
+
+function showError(el, msg) {
+  el.textContent = msg;
+  el.className = 'error-box show';
+}
+</script>
+</body>
+</html>
