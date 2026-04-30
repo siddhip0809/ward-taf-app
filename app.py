@@ -10,12 +10,25 @@ import tempfile
 import anthropic
 import pypdf
 import mammoth       # reads DOCX resumes
-from flask import Flask, request, jsonify, send_file
-from flask_cors import CORS
+from flask import Flask, request, jsonify, send_file, Response
+
 from ward_taf_fill_v4 import fill_taf
 
 app = Flask(__name__)
-CORS(app, resources={r"/*": {"origins": "*"}})  # Allow the HTML frontend to call this server
+
+@app.after_request
+def add_cors(response):
+    response.headers["Access-Control-Allow-Origin"] = "*"
+    response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+    response.headers["Access-Control-Allow-Headers"] = "Content-Type"
+    return response
+
+@app.route("/extract", methods=["OPTIONS"])
+@app.route("/generate", methods=["OPTIONS"])
+@app.route("/health", methods=["OPTIONS"])
+def handle_options():
+    return Response("", status=200)
+
 
 # ── File paths (same folder as this script) ────────────────────────
 BASE_DIR      = os.path.dirname(os.path.abspath(__file__))
