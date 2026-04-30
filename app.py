@@ -15,7 +15,7 @@ from flask_cors import CORS
 from ward_taf_fill_v4 import fill_taf
 
 app = Flask(__name__)
-CORS(app, resources={r"/*": {"origins": "*"}})  # Allow the HTML frontend to call this server
+CORS(app)  # Allow the HTML frontend to call this server
 
 # ── File paths (same folder as this script) ────────────────────────
 BASE_DIR      = os.path.dirname(os.path.abspath(__file__))
@@ -100,8 +100,7 @@ def extract_text(file_storage):
 
     try:
         if filename.endswith('.pdf'):
-            # Use PyMuPDF to extract text from PDF
-           reader = pypdf.PdfReader(tmp_path)
+            reader = pypdf.PdfReader(tmp_path)
             text = '\n'.join(page.extract_text() or '' for page in reader.pages)
         else:
             # Use mammoth to extract text from DOCX
